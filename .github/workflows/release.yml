@@ -39,7 +39,7 @@ jobs:
       - name: Validate shell scripts
         shell: bash
         run: |
-          for f in customize.sh post-fs-data.sh action.sh; do
+          for f in common.sh customize.sh post-fs-data.sh action.sh; do
             sh -n "$f"
             echo "Syntax OK: $f"
           done
@@ -57,10 +57,11 @@ jobs:
         shell: bash
         run: |
           chmod 755 customize.sh post-fs-data.sh action.sh
-          chmod 644 module.prop
+          chmod 644 module.prop common.sh
           mkdir -p dist
           zip -r "dist/${{ steps.meta.outputs.zip_name }}" \
             module.prop \
+            common.sh \
             customize.sh \
             post-fs-data.sh \
             action.sh

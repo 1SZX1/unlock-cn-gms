@@ -15,7 +15,8 @@
 - **手动开关**：
   - 在模块目录创建 `.force-bind`：强制使用 `post-fs-data.sh` 的 `bind` 挂载。
   - 在模块目录创建 `.no-bind`：强制跳过 `post-fs-data.sh` 的 `bind` 挂载。
-- **状态检查**：在管理器点击模块「操作」按钮（`action.sh`），可查看特征状态、快速分享入口解析、`mount_mode`、`/proc/mounts` 状态及处理清单。
+- **OTA 指纹自动同步**：记录 `ro.build.fingerprint`，日常开机零扫描零写入；仅在系统 OTA 版本指纹变化后的首次开机早期，自动重扫原厂 XML 并原子更新补丁副本（校验非空且含 `<permissions>` 后才替换）。
+- **状态检查**：在管理器点击模块「操作」按钮（`action.sh`），可查看特征状态、快速分享入口解析、`mount_mode`、`/proc/mounts` 状态、OTA 同步状态及处理清单。
 
 ## 安装与还原
 
@@ -23,7 +24,7 @@
 2. 在 KernelSU / Magisk / APatch 管理器中刷入并重启。
 3. 禁用或卸载并重启即可完全还原，不修改任何原系统文件。
 
-> 注：由于补丁副本在安装期生成，系统 OTA 更新若修改了相关权限 XML，重新刷入一次模块即可同步。
+> 注：常规 KernelSU / FinaSU 内置 NoMount / 主流元模块均在 `post-fs-data` 之后注入，因此 OTA 后可全自动读取原厂 XML 并同步副本；仅当某个特殊挂载后端在 `post-fs-data.sh` 之前已覆盖原文件时，需重刷一次模块。
 
 ## 自动构建
 

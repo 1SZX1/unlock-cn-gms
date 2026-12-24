@@ -1,13 +1,24 @@
 #!/system/bin/sh
-# post-fs-data.sh - 无元模块/无内置 NoMount 时回退 bind 挂载，否则让权避免双重挂载
+# post-fs-data.sh - OTA 指纹变化时自动同步 XML 副本；无元模块/NoMount 时回退 bind 挂载
 
 MODDIR="${0%/*}"
 
-# 手动应急开关：.force-bind 强制自己 bind；.no-bind 强制跳过 bind
+# 1. 仅在系统指纹变化（OTA 更新）时重新同步原厂 XML，日常开机零扫描零写入
+CUR_FP=$(getprop ro.build.fingerprint)
+OLD_FP=$(cat "$MODDIR/.fingerprint" 2>/dev/null)
+if [ -n "$CUR_FP" ] && [ "$CUR_FP" != "$OLD_FP" ] && [ -f "$MODDIR/common.sh" ]; then
+  . "$MODDIR/common.sh"
+  sync_cn_gms_xmls "$MODDIR"
+  if [ "$SYNC_COUNT" -gt 0 ]; then
+    echo "$CUR_FP" > "$MODDIR/.fingerprint"
+  fi
+fi
+
+# 2. 手动应急开关：.force-bind 强制自己 bind；.no-bind 强制跳过 bind
 [ -f "$MODDIR/.no-bind" ] && exit 0
 
 has_mount_provider() {
-  # 1. 检测外部启用中的元模块（遵循 KernelSU 标准契约）
+  # 检测外部启用中的元模块（遵循 KernelSU 标准契约）
   for prop in /data/adb/modules/*/module.prop; do
     [ -f "$prop" ] || continue
     dir="${prop%/module.prop}"
@@ -18,7 +29,7 @@ has_mount_provider() {
     fi
   done
 
-  # 2. 检测内置 NoMount 配置（不绑定具体发行版名称）
+  # 检测内置 NoMount 配置（不绑定具体发行版名称）
   if [ "$(cat /data/adb/ksu/mount_mode 2>/dev/null)" = "nomount" ]; then
     return 0
   fi
@@ -30,7 +41,7 @@ if [ ! -f "$MODDIR/.force-bind" ] && has_mount_provider; then
   exit 0
 fi
 
-# 回退：自行 bind 挂载（兼容 system/<分区> 与模块根 <分区> 两种布局）
+# 3. 回退：自行 bind 挂载（兼容模块根 <分区> 与 system/<分区> 两种布局）
 TARGETS_FILE="$MODDIR/targets.list"
 [ -f "$TARGETS_FILE" ] || exit 0
 

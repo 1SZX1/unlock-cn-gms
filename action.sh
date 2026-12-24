@@ -36,5 +36,15 @@ else
 fi
 
 echo ""
+echo "[OTA 同步]"
+CUR_FP=$(getprop ro.build.fingerprint)
+OLD_FP=$(cat "$MODDIR/.fingerprint" 2>/dev/null)
+if [ -n "$CUR_FP" ] && [ "$CUR_FP" = "$OLD_FP" ]; then
+  echo "  状态: 已同步当前系统版本"
+else
+  echo "  状态: 指纹变化，下次重启自动同步"
+fi
+
+echo ""
 echo "[处理清单]"
 cat "$MODDIR/targets.list" 2>/dev/null | sed 's/^/  /' || echo "  (空)"
