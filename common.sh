@@ -18,7 +18,7 @@ resolve_out_path() {
     echo "$moddir/$rel"
   elif [ -f "$moddir/system/$rel" ]; then
     echo "$moddir/system/$rel"
-  elif [ -d "$moddir/$part" ]; then
+  elif [ -d "$moddir/$part" ] || [ "$KSU" = "true" ] || [ -d /data/adb/ksu ]; then
     echo "$moddir/$rel"
   else
     echo "$moddir/system/$rel"
